@@ -58,7 +58,10 @@ void ControllerCore::HandleInterrupt(const InterruptSnapshot& snapshot) {
     HandleFaultInterrupts(events);
     NotifyBusResetCoordinator(events, snapshot.timestamp);
     if ((events & IntEventBits::kBusReset) != 0U) {
-        const uint32_t generation = hw.Read(Register32::kSelfIDGeneration);
+        // Linux drivers/firewire/ohci.h:360-361 defines this field in SelfIDCount.
+        const uint32_t generation =
+            (hw.Read(Register32::kSelfIDCount) & SelfIDCountBits::kGenerationMask) >>
+            SelfIDCountBits::kGenerationShift;
         // A reset edge is a hard liveness boundary: no higher layer may retain
         // the old (generation,node) address while Self-ID and ROM discovery are
         // in flight. This matches the legacy IOFireWireFamily policy of
