@@ -46,13 +46,7 @@ ok()  { echo "[OK] $*"; }
 DEXT_PATH="$(find "${APP_PATH}/Contents/Library/SystemExtensions" -maxdepth 1 -name '*.dext' -print -quit 2>/dev/null || true)"
 [[ -n "${DEXT_PATH}" ]] || { err "No .dext found under ${APP_PATH}/Contents/Library/SystemExtensions"; exit 1; }
 
-# The entitlement set must match what the build put in Info.plist: a dext whose
-# signature carries the restricted scsicontroller entitlement is killed by AMFI
-# on enforcing machines, and the orphaned kernel-side SCSI stub then panics the
-# kernel at boot. Detect the SCSI personality (present only when the app was
-# built with ASFW_ENABLE_SCSI=YES / ./build.sh --scsi) and pick the matching file
-# — never sign the SCSI entitlement onto a build without the personality, or
-# vice versa.
+# Match the ad-hoc signature to the personalities in the built driver.
 if /usr/libexec/PlistBuddy -c "Print :IOKitPersonalities:ASFWSCSIControllerService" \
      "${DEXT_PATH}/Info.plist" >/dev/null 2>&1; then
   DEXT_ENTITLEMENTS="ASFWDriver/ASFWDriver+SCSI.entitlements"
