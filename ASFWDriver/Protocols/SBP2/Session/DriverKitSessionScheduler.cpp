@@ -4,7 +4,7 @@
 #include "../../../Logging/Logging.hpp"
 
 #ifndef ASFW_HOST_TEST
-#include <net.mrmidi.ASFW.ASFWDriver/ASFWDriver.h>
+#include "ASFWDriver.h"
 #endif
 
 #include <algorithm>

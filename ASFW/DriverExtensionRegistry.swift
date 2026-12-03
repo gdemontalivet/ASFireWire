@@ -74,7 +74,7 @@ struct DriverExtensionVersionPolicy {
 
 enum DriverExtensionRegistryInspector {
     private static let driverServiceName = "ASFWDriver"
-    private static let driverServerName = "net.mrmidi.ASFW.ASFWDriver"
+    static let extensionIdentifier = "com.demontalivet.ASFW.ASFWDriver"
     private static let pciMatch = "0x590111c1"
 
     static func snapshot() -> DriverExtensionRegistrySnapshot {
@@ -134,7 +134,7 @@ enum DriverExtensionRegistryInspector {
             defer { IOObjectRelease(entry) }
 
             guard registryString(entry, key: "IOUserServerName") ==
-                    driverServerName else {
+                    extensionIdentifier else {
                 continue
             }
 

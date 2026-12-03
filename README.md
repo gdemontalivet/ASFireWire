@@ -115,7 +115,7 @@ sudo log collect --last 10m --output ~/Desktop/asfw-driver.logarchive
 2. Select your Mac in the sidebar.
 3. In the search field, try one of these filters:
    - `ASFWDriver`
-   - `net.mrmidi.ASFW.ASFWDriver`
+   - `com.demontalivet.ASFW.ASFWDriver`
    - `[DICE]`
    - `[Audio]`
 4. Reproduce the issue.
@@ -419,9 +419,52 @@ xcodegen generate     # ./build.sh does this automatically when xcodegen is inst
 Output is deterministic — regenerating with no changes produces an identical
 pbxproj.
 
-NOTE: You need an Apple Developer account (paid) and appropriate entitlements — or a free account plus SIP disabled — to build/load the driver on your machine. See Apple's documentation for details: https://developer.apple.com/documentation/driverkit/debugging-and-testing-system-extensions
+### Developer ID distribution with SIP enabled
 
-Enabling `systemextensionsctl developer on` is recommended — it allows installing system extensions from the build
+This fork uses Apple Developer team `5683LA3D9H`. Register these explicit IDs
+in Certificates, Identifiers & Profiles and request the capabilities for
+**Developer ID distribution on macOS**.
+
+| Target | Bundle ID | Capabilities |
+| --- | --- | --- |
+| ASFW.app | `com.demontalivet.ASFW` | System Extension installation and `com.apple.developer.driverkit.userclient-access` for `com.demontalivet.ASFW.ASFWDriver` |
+| ASFWDriver.dext | `com.demontalivet.ASFW.ASFWDriver` | `com.apple.developer.driverkit`, `com.apple.developer.driverkit.family.audio`, and `com.apple.developer.driverkit.transport.pci` with `IOPCIMatch = 0x590111c1` |
+
+**Description for the entitlement request**
+
+> ASFW is a user-space macOS driver for legacy IEEE 1394 hardware. It uses
+> PCIDriverKit to operate the LSI/Agere FW643 OHCI controller (PCI vendor
+> 0x11c1, device 0x5901) used in Apple's Thunderbolt to FireWire Adapter.
+> AudioDriverKit publishes compatible FireWire audio interfaces to Core Audio.
+> The companion ASFW app activates the extension and opens its user client
+> to show controller status and manage connected devices. We request Developer
+> ID distribution so users can install ASFW with System Integrity Protection enabled.
+
+The PCI entitlement covers the FW643 endpoint in both Debug and Release.
+The distribution script builds with the experimental SCSI personality disabled.
+[Apple entitlement request](https://developer.apple.com/contact/request/system-extension/) ·
+[DriverKit provisioning](https://developer.apple.com/documentation/driverkit/requesting-entitlements-for-driverkit-development)
+
+After approval, install the team's **Developer ID Application** certificate
+and private key, and the two Developer ID profiles for the IDs above. The
+granted PCI match must authorize the value in `ASFWDriver/ASFWDriver.entitlements`.
+Store notarization credentials in Keychain using the interactive prompt, then
+run the release script with the names or UUIDs of the installed profiles.
+
+```bash
+xcrun notarytool store-credentials ASFW-Notary
+ASFW_APP_PROFILE='your host profile name' \
+ASFW_DRIVER_PROFILE='your driver profile name' \
+./sign-notarize.sh
+```
+
+The script archives the Release scheme, verifies both signatures, waits for
+Apple's notarization, staples the ticket and checks Gatekeeper. Unzip the
+resulting `ASFW-notarized.zip`, move `ASFW.app` to `/Applications`, open it,
+and click **Install**. Approve the driver in **System Settings → General →
+Login Items & Extensions → Driver Extensions**. Run `systemextensionsctl list`
+to confirm the driver is activated and enabled. Connect the FW643 and check
+the app's controller status to verify attachment.
 
 ### SCSI HBA (SBP-2 scanners/disks) — opt-in
 
@@ -463,7 +506,7 @@ To include the HBA, opt in explicitly:
 
 If a machine ever ends up in a panic loop: boot into Recovery, `csrutil disable`,
 boot normally, uninstall the extension
-(`systemextensionsctl uninstall - net.mrmidi.ASFW.ASFWDriver`), then re-enable SIP.
+(`systemextensionsctl uninstall - com.demontalivet.ASFW.ASFWDriver`), then re-enable SIP.
 
 ## Installing a prebuilt build (testers)
 
@@ -512,12 +555,12 @@ for experimental testing only — not general use.
    ```bash
    systemextensionsctl list
    ```
-   You should see `net.mrmidi.ASFW.ASFWDriver` marked `[activated enabled]`.
+   You should see `com.demontalivet.ASFW.ASFWDriver` marked `[activated enabled]`.
 
 **Uninstall / revert:** remove the extension via the app, or manually (ad-hoc builds
 have no team ID, hence the `-`):
 ```bash
-systemextensionsctl uninstall - net.mrmidi.ASFW.ASFWDriver
+systemextensionsctl uninstall - com.demontalivet.ASFW.ASFWDriver
 ```
 Then re-enable SIP from Recovery with `csrutil enable`.
 

@@ -4,7 +4,7 @@
 #include "IsochDuplexHostTransport.hpp"
 
 #include "../../../Common/DriverKitOwnership.hpp"
-#include <net.mrmidi.ASFW.ASFWDriver/ASFWAudioNub.h>
+#include "ASFWAudioNub.h"
 #include <new>
 #include <utility>
 

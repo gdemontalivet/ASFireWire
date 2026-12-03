@@ -5,9 +5,12 @@
   <key>com.apple.developer.driverkit</key>
   <true/>
   <key>com.apple.developer.driverkit.transport.pci</key>
-  <true/>
-  <key>com.apple.developer.driverkit.transport.pci.bridge</key>
-  <true/>
+  <array>
+    <dict>
+      <key>IOPCIMatch</key>
+      <string>0x590111c1</string>
+    </dict>
+  </array>
   <key>com.apple.developer.driverkit.family.audio</key>
   <true/>
   <key>com.apple.developer.driverkit.family.scsicontroller</key>

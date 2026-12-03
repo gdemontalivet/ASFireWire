@@ -8,8 +8,7 @@
   <true/>
   <key>com.apple.developer.driverkit.userclient-access</key>
   <array>
-    <string>net.mrmidi.ASFW.ASFWDriver</string>
-    <string>net.mrmidi.ASFW.ASFWDriver:ASFWDriverUserClient</string>
+    <string>com.demontalivet.ASFW.ASFWDriver</string>
   </array>
 </dict>
 </plist>
